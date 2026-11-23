@@ -22,7 +22,8 @@ from orders.views import (
     AdminOrderStatusUpdateAPIView,
 )
 from products.views import (
-    AdminBrandListAPIView,
+    AdminBrandDetailAPIView,
+    AdminBrandListCreateAPIView,
     AdminCategoryDetailAPIView,
     AdminCategoryListCreateAPIView,
     AdminProductDetailAPIView,
@@ -47,7 +48,8 @@ urlpatterns = [
     path('products/<int:product_id>/', AdminProductDetailAPIView.as_view(), name='admin-product-detail'),
     path('categories/', AdminCategoryListCreateAPIView.as_view(), name='admin-category-list-create'),
     path('categories/<int:category_id>/', AdminCategoryDetailAPIView.as_view(), name='admin-category-detail'),
-    path('brands/', AdminBrandListAPIView.as_view(), name='admin-brand-list'),
+    path('brands/', AdminBrandListCreateAPIView.as_view(), name='admin-brand-list-create'),
+    path('brands/<int:brand_id>/', AdminBrandDetailAPIView.as_view(), name='admin-brand-detail'),
     path('customers/', AdminCustomerListAPIView.as_view(), name='admin-customers'),
     path('customers/<int:customer_id>/', AdminCustomerDetailAPIView.as_view(), name='admin-customer-detail'),
     path('employees/', AdminEmployeeListCreateAPIView.as_view(), name='admin-employee-list-create'),

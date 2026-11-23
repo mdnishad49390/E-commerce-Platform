@@ -43,8 +43,12 @@ export default function AdminCategories() {
 
   return (
     <div className="admin-page">
-      <div className="admin-toolbar admin-toolbar-right">
-        <Link to="/admin/categories/add" className="primary-button">Add Category</Link>
+      <div className="admin-toolbar" style={{ justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Link to="/admin/categories" className="primary-button" style={{ textDecoration: 'none' }}>Categories</Link>
+          <Link to="/admin/brands" className="secondary-button" style={{ textDecoration: 'none' }}>Brands</Link>
+        </div>
+        <Link to="/admin/categories/add" className="primary-button">+ Add Category</Link>
       </div>
 
       {loading ? (

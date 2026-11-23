@@ -1,5 +1,8 @@
 # Python / Django
 backend/venv/
+backend/.venv/
+.venv/
+venv/
 backend/**/__pycache__/
 backend/**/*.pyc
 backend/.env

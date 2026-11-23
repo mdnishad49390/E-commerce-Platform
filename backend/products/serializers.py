@@ -1,7 +1,7 @@
 from django.db.models import Avg
 from rest_framework import serializers
 
-from .models import Category, Product, ProductImage, ProductReview
+from .models import Brand, Category, Product, ProductImage, ProductReview
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
@@ -137,6 +137,22 @@ class CategorySerializer(serializers.ModelSerializer):
             'slug',
             'description',
             'image',
+            'is_active',
+            'product_count',
+        ]
+
+
+class BrandSerializer(serializers.ModelSerializer):
+    product_count = serializers.IntegerField(read_only=True, required=False)
+
+    class Meta:
+        model = Brand
+        fields = [
+            'id',
+            'name',
+            'slug',
+            'description',
+            'logo',
             'is_active',
             'product_count',
         ]

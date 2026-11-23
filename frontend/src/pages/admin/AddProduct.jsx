@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { API_BASE_URL, clearAuthData, fetchWithTokenRefresh , getAccessToken} from '../../utils/auth'
+import { API_BASE_URL, clearAuthData, fetchWithTokenRefresh, getAccessToken } from '../../utils/auth'
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 const allowedImageExtensions = new Set(['jpg', 'jpeg', 'png', 'webp'])
@@ -46,6 +46,46 @@ export default function AddProduct({ apiPrefix = '/api/admin', routeBase = '/adm
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [showBrandModal, setShowBrandModal] = useState(false)
+  const [newBrandName, setNewBrandName] = useState('')
+  const [newBrandDesc, setNewBrandDesc] = useState('')
+  const [brandCreating, setBrandCreating] = useState(false)
+  const [brandError, setBrandError] = useState('')
+
+  const handleCreateBrand = async (e) => {
+    e.preventDefault()
+    if (!newBrandName.trim()) return
+    setBrandCreating(true)
+    setBrandError('')
+    const token = getAccessToken()
+    try {
+      const response = await fetch(`${API_BASE_URL}${apiPrefix}/brands/`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: newBrandName.trim(),
+          description: newBrandDesc.trim(),
+          is_active: true,
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Failed to create brand.')
+      }
+      setBrands((prev) => [data, ...prev])
+      setForm((prev) => ({ ...prev, brand: String(data.id) }))
+      setNewBrandName('')
+      setNewBrandDesc('')
+      setShowBrandModal(false)
+    } catch (err) {
+      setBrandError(err.message)
+    } finally {
+      setBrandCreating(false)
+    }
+  }
 
   useEffect(() => {
     const token = getAccessToken()
@@ -228,7 +268,24 @@ export default function AddProduct({ apiPrefix = '/api/admin', routeBase = '/adm
           </label>
 
           <label>
-            Brand
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Brand</span>
+              <button
+                type="button"
+                onClick={() => setShowBrandModal(true)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#2563eb',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                + Add new brand
+              </button>
+            </div>
             <select name="brand" value={form.brand} onChange={handleChange} required>
               <option value="">Select brand</option>
               {brands.map((brand) => (
@@ -372,6 +429,90 @@ export default function AddProduct({ apiPrefix = '/api/admin', routeBase = '/adm
           </div>
         </form>
       </div>
+
+      {showBrandModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '16px',
+          }}
+          onClick={() => setShowBrandModal(false)}
+        >
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              width: '100%',
+              maxWidth: '440px',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '18px', fontWeight: '700' }}>Add New Brand</h3>
+            {brandError && <div className="form-error" style={{ marginBottom: '12px' }}>{brandError}</div>}
+            <form onSubmit={handleCreateBrand} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '600', fontSize: '14px' }}>
+                Brand Name *
+                <input
+                  type="text"
+                  placeholder="e.g. Apple, Samsung, Sony"
+                  value={newBrandName}
+                  onChange={(e) => setNewBrandName(e.target.value)}
+                  required
+                  autoFocus
+                  style={{
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '14px',
+                  }}
+                />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '600', fontSize: '14px' }}>
+                Description (Optional)
+                <textarea
+                  placeholder="Brief description of the brand"
+                  value={newBrandDesc}
+                  onChange={(e) => setNewBrandDesc(e.target.value)}
+                  rows="3"
+                  style={{
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '14px',
+                    resize: 'vertical',
+                  }}
+                />
+              </label>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowBrandModal(false)}
+                  className="secondary-button"
+                  style={{ padding: '8px 16px', fontSize: '14px' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={brandCreating}
+                  className="primary-button"
+                  style={{ padding: '8px 16px', fontSize: '14px' }}
+                >
+                  {brandCreating ? 'Creating...' : 'Create Brand'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

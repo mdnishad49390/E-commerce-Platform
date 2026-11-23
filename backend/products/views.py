@@ -12,7 +12,7 @@ from accounts.permissions import IsAdmin, IsAdminOrEmployee
 from accounts.roles import get_user_role
 from orders.models import Order
 from .models import Brand, Category, Product, ProductImage, ProductReview
-from .serializers import CategorySerializer, ProductReviewSerializer, ProductSerializer
+from .serializers import BrandSerializer, CategorySerializer, ProductReviewSerializer, ProductSerializer
 
 
 class IsOwnerOrReadOnly(permissions.BasePermission):
@@ -67,19 +67,71 @@ def _generate_unique_slug(model_class, value, pk=None):
     return slug
 
 
-class AdminBrandListAPIView(APIView):
+class AdminBrandListCreateAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        brands = Brand.objects.filter(is_active=True).order_by('-created_at')
-        return Response([
-            {
-                'id': brand.id,
-                'name': brand.name,
-                'slug': brand.slug,
-            }
-            for brand in brands
-        ])
+        brands = Brand.objects.annotate(
+            product_count=Count('products', filter=Q(products__is_active=True))
+        ).order_by('-created_at')
+        return Response(BrandSerializer(brands, many=True).data)
+
+    def post(self, request):
+        name = (request.data.get('name') or '').strip()
+        if not name:
+            return Response({'error': 'Brand name is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        slug = (request.data.get('slug') or '').strip() or _generate_unique_slug(Brand, name)
+        if Brand.objects.filter(slug=slug).exists():
+            slug = _generate_unique_slug(Brand, f'{name}-{request.data.get("slug") or ""}')
+
+        brand = Brand.objects.create(
+            name=name,
+            slug=slug,
+            description=(request.data.get('description') or '').strip(),
+            logo=request.FILES.get('logo'),
+            is_active=request.data.get('is_active', True) in [True, 'true', 'True', '1'],
+        )
+        return Response(BrandSerializer(brand).data, status=status.HTTP_201_CREATED)
+
+
+AdminBrandListAPIView = AdminBrandListCreateAPIView
+
+
+class AdminBrandDetailAPIView(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self, request, brand_id):
+        brand = get_object_or_404(Brand, id=brand_id)
+        return Response(BrandSerializer(brand).data)
+
+    def patch(self, request, brand_id):
+        brand = get_object_or_404(Brand, id=brand_id)
+        name = (request.data.get('name') or brand.name).strip()
+        if not name:
+            return Response({'error': 'Brand name is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        brand.name = name
+        slug_input = (request.data.get('slug') or '').strip()
+        brand.slug = slug_input or brand.slug
+        if not slug_input:
+            brand.slug = _generate_unique_slug(Brand, name, brand.id)
+        elif Brand.objects.filter(slug=slug_input).exclude(pk=brand.id).exists():
+            return Response({'error': 'Brand slug already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        brand.description = (request.data.get('description') or brand.description).strip()
+        if 'logo' in request.FILES:
+            brand.logo = request.FILES['logo']
+        if request.data.get('is_active') is not None:
+            brand.is_active = request.data.get('is_active') in [True, 'true', 'True', '1']
+        brand.save()
+        return Response(BrandSerializer(brand).data)
+
+    def delete(self, request, brand_id):
+        brand = get_object_or_404(Brand, id=brand_id)
+        brand.is_active = False
+        brand.save(update_fields=['is_active'])
+        return Response({'message': 'Brand deactivated successfully.'})
 
 
 class AdminCategoryListCreateAPIView(APIView):

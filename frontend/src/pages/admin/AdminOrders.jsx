@@ -105,11 +105,32 @@ export default function AdminOrders({ apiPrefix = '/api/admin', routeBase = '/ad
       {notice && <div className={`order-status-notice ${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.text}</div>}
       <div className="admin-toolbar">
         <input aria-label="Search orders" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order, customer, email, mobile" />
-        <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value)}>{statuses.map((value) => <option key={value}>{value}</option>)}</select>
-        <select aria-label="Filter by payment" value={payment} onChange={(event) => setPayment(event.target.value)}>{payments.map((value) => <option key={value}>{value}</option>)}</select>
-        <select aria-label="Filter by delivery" value={delivery} onChange={(event) => setDelivery(event.target.value)}>{deliveries.map((value) => <option key={value}>{value}</option>)}</select>
+        <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value)}>
+          {statuses.map((value) => (
+            <option key={value} value={value}>
+              {value === 'All' ? 'Status: All' : value}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Filter by payment" value={payment} onChange={(event) => setPayment(event.target.value)}>
+          {payments.map((value) => (
+            <option key={value} value={value}>
+              {value === 'All' ? 'Payment: All' : value}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Filter by delivery" value={delivery} onChange={(event) => setDelivery(event.target.value)}>
+          {deliveries.map((value) => (
+            <option key={value} value={value}>
+              {value === 'All' ? 'Delivery: All' : value}
+            </option>
+          ))}
+        </select>
         <select aria-label="Sort orders" value={sort} onChange={(event) => setSort(event.target.value)}>
-          <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="highest_total">Highest total</option><option value="lowest_total">Lowest total</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="highest_total">Sort: Highest total</option>
+          <option value="lowest_total">Sort: Lowest total</option>
         </select>
       </div>
 

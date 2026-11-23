@@ -34,6 +34,9 @@ import EditProduct from './pages/admin/EditProduct'
 import AdminCategories from './pages/admin/AdminCategories'
 import AddCategory from './pages/admin/AddCategory'
 import EditCategory from './pages/admin/EditCategory'
+import AdminBrands from './pages/admin/AdminBrands'
+import AddBrand from './pages/admin/AddBrand'
+import EditBrand from './pages/admin/EditBrand'
 import AdminCustomers from './pages/admin/AdminCustomers'
 import AdminCustomerDetail from './pages/admin/AdminCustomerDetail'
 import AdminEmployees from './pages/admin/AdminEmployees'
@@ -578,6 +581,9 @@ function AppShell() {
           <Route path="categories" element={<AdminCategories />} />
           <Route path="categories/add" element={<AddCategory />} />
           <Route path="categories/edit/:id" element={<EditCategory />} />
+          <Route path="brands" element={<AdminBrands />} />
+          <Route path="brands/add" element={<AddBrand />} />
+          <Route path="brands/edit/:id" element={<EditBrand />} />
           <Route path="gift-vouchers" element={<AdminGiftVouchers />} />
           <Route path="gift-vouchers/add" element={<GiftVoucherForm />} />
           <Route path="gift-vouchers/edit/:id" element={<GiftVoucherForm />} />
